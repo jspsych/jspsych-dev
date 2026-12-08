@@ -4,6 +4,12 @@ import ts from "typescript";
 import { ExampleInfo, FunctionInfo, ParameterInfo, ReturnInfo } from "../types/info.js";
 import { PARAMETER_TYPE_MAP } from "../renderers/utils.js";
 
+/** Reads a UTF-8 text file with line endings normalized to LF, so files checked out with CRLF
+ * (e.g. git autocrlf on Windows) produce the same output as on other platforms. */
+export function readTextFile(filePath: string): string {
+  return fs.readFileSync(filePath, "utf-8").replace(/\r\n?/g, "\n");
+}
+
 // --- PARSE SRC FILE UTILS ---
 
 /** thing that removes comments from nested parameter types */
@@ -235,7 +241,7 @@ export function getExampleInfo(
   sourcePath: string,
   inferFallback: (content: string, path: string) => string,
 ): ExampleInfo | undefined {
-  const content = fs.readFileSync(sourcePath, "utf-8");
+  const content = readTextFile(sourcePath);
 
   if (/<!--\s*jspsych-autodoc:ignore\s*-->/.test(content)) return undefined;
 
