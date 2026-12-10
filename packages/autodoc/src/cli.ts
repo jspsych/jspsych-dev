@@ -16,6 +16,7 @@ import {
   relativizeExamplePaths,
   updateDocSections,
 } from "./utils.js";
+import { readTextFile } from "./parsers/utils.js";
 import { getPluginInfo, getPluginInfoAndExamples } from "./parsers/plugin.js";
 import { getPluginDocs } from "./renderers/plugin.js";
 import { getExtensionInfo, getExtensionInfoAndExamples } from "./parsers/extension.js";
@@ -93,7 +94,7 @@ async function main(options: CliOptions): Promise<void> {
 
   const source = ts.createSourceFile(
     sourcePath,
-    fs.readFileSync(sourcePath, "utf-8"),
+    readTextFile(sourcePath),
     ts.ScriptTarget.Latest,
     true,
   );

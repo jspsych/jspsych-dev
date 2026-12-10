@@ -130,11 +130,16 @@ function hoistSharedInterfaces(
 }
 
 export function getTimelineInfo(filePath: string): TimelineInfo {
-  const program = ts.createProgram([filePath], {
+  const options: ts.CompilerOptions = {
     target: ts.ScriptTarget.Latest,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     noEmit: true,
-  });
+  };
+  // normalize CRLF -> LF so extracted text (e.g. multi-line defaults) is platform-independent
+  const host = ts.createCompilerHost(options);
+  const defaultReadFile = host.readFile;
+  host.readFile = (fileName) => defaultReadFile(fileName)?.replace(/\r\n?/g, "\n");
+  const program = ts.createProgram([filePath], options, host);
   // ts.createProgram's default host parses source files without setting parent
   // pointers; triggering the checker runs binding, which sets them. Required for
   // node.getText()/getSourceFile() and JSDoc lookups (ts.getJSDocCommentsAndTags
